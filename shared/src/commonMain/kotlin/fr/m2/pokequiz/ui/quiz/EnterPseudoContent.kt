@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -74,14 +75,18 @@ fun EnterPseudoContent(
             label = { Text(stringResource(Res.string.pseudo_label)) },
             singleLine = true,
             isError = error != null,
-            supportingText = null,
+            supportingText = if (error != null) { { Text(error) } } else null,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Words,
                 autoCorrectEnabled = false,
                 imeAction = ImeAction.Done,
             ),
             keyboardActions = KeyboardActions(onDone = { onSave() }),
-            modifier = Modifier.widthIn(max = 400.dp).fillMaxWidth().testTag("pseudo_input"),
+            modifier = Modifier
+                .widthIn(max = 400.dp)
+                .fillMaxWidth()
+                .semantics { if (error != null) this.error(error) }
+                .testTag("pseudo_input"),
         )
         Button(
             onClick = onSave,

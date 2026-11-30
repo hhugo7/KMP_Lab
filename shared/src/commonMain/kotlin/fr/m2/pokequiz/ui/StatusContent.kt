@@ -12,17 +12,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.m2.pokequiz.resources.Res
 import fr.m2.pokequiz.resources.error_loading
+import fr.m2.pokequiz.resources.loading
 import fr.m2.pokequiz.resources.retry
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CenteredLoader(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
+        val label = stringResource(Res.string.loading)
+        CircularProgressIndicator(Modifier.semantics { contentDescription = label })
     }
 }
 
@@ -42,6 +48,7 @@ fun ErrorContent(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.error,
             textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
         )
         Button(onClick = onRetry) { Text(stringResource(Res.string.retry)) }
     }

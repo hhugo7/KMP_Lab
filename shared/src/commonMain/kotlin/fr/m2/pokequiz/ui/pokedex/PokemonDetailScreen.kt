@@ -1,6 +1,5 @@
 package fr.m2.pokequiz.ui.pokedex
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,10 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import fr.m2.pokequiz.resources.Res
 import fr.m2.pokequiz.resources.back
 import fr.m2.pokequiz.resources.detail_types
+import fr.m2.pokequiz.resources.pokemon_artwork
 import fr.m2.pokequiz.resources.pokemon_number
 import fr.m2.pokequiz.ui.PokemonImage
 import fr.m2.pokequiz.ui.theme.onTypeColor
@@ -49,6 +48,7 @@ fun PokemonDetailScreen(
             url = pokemon.imageUrl,
             grayscale = false,
             modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth().aspectRatio(1f),
+            contentDescription = stringResource(Res.string.pokemon_artwork, pokemon.nameFr),
         )
         Text(
             text = stringResource(Res.string.pokemon_number, pokemon.id),
@@ -65,27 +65,32 @@ fun PokemonDetailScreen(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(stringResource(Res.string.detail_types), style = MaterialTheme.typography.titleSmall)
+        Text(
+            text = stringResource(Res.string.detail_types),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.semantics { heading() },
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             pokemon.types.forEach { type -> TypeChip(type) }
         }
         Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(Res.string.back),
-            modifier = Modifier.clickable(onClick = onBack).padding(4.dp),
-        )
+        OutlinedButton(onClick = onBack) {
+            Text(stringResource(Res.string.back))
+        }
     }
 }
 
 @Composable
 private fun TypeChip(type: String) {
-    AssistChip(
-        onClick = {},
-        label = { Text(type.replaceFirstChar { it.uppercase() }) },
-        colors = AssistChipDefaults.assistChipColors(
-            containerColor = typeColor(type),
-            labelColor = onTypeColor(type),
-        ),
-        border = null,
-    )
+    Surface(
+        color = typeColor(type),
+        contentColor = onTypeColor(type),
+        shape = MaterialTheme.shapes.small,
+    ) {
+        Text(
+            text = type.replaceFirstChar { it.uppercase() },
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        )
+    }
 }

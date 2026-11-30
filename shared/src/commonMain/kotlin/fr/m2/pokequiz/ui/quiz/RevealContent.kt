@@ -21,14 +21,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.m2.pokequiz.resources.Res
 import fr.m2.pokequiz.resources.next_question
 import fr.m2.pokequiz.resources.points
 import fr.m2.pokequiz.resources.points_gained
+import fr.m2.pokequiz.resources.pokemon_artwork
 import fr.m2.pokequiz.resources.question_progress
 import fr.m2.pokequiz.resources.reveal_answer
 import fr.m2.pokequiz.resources.reveal_correct
@@ -73,13 +75,17 @@ fun RevealContent(
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier
                     .padding(horizontal = 24.dp, vertical = 12.dp)
-                    .clearAndSetSemantics {},
+                    .semantics {
+                        heading()
+                        liveRegion = LiveRegionMode.Polite
+                    },
             )
         }
         PokemonImage(
             url = result.pokemon.imageUrl,
             grayscale = !revealed,
             modifier = Modifier.size(240.dp),
+            contentDescription = stringResource(Res.string.pokemon_artwork, result.pokemon.nameFr),
         )
         Text(
             text = stringResource(Res.string.reveal_answer, result.pokemon.nameFr),

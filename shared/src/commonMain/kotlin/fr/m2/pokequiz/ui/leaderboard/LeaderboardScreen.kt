@@ -46,6 +46,7 @@ import fr.m2.pokequiz.resources.leaderboard_pseudo
 import fr.m2.pokequiz.resources.leaderboard_rank
 import fr.m2.pokequiz.resources.leaderboard_streak
 import fr.m2.pokequiz.resources.leaderboard_time
+import fr.m2.pokequiz.resources.leaderboard_you
 import fr.m2.pokequiz.resources.points
 import fr.m2.pokequiz.ui.CenteredLoader
 import fr.m2.pokequiz.ui.formatDuration
@@ -174,13 +175,19 @@ private fun ScoreRow(row: LeaderboardRow) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier
+                .semantics(mergeDescendants = true) {}
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("#${row.rank}", Modifier.width(RankWidth), fontWeight = FontWeight.Bold)
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = score.pseudo,
+                    text = if (row.highlighted) {
+                        "${score.pseudo} (${stringResource(Res.string.leaderboard_you)})"
+                    } else {
+                        score.pseudo
+                    },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     fontWeight = if (row.highlighted) FontWeight.Bold else FontWeight.Normal,

@@ -1,7 +1,6 @@
 package fr.m2.pokequiz.ui.quiz
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,7 +25,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -38,6 +39,7 @@ import fr.m2.pokequiz.resources.bonus_hint
 import fr.m2.pokequiz.resources.elapsed_label
 import fr.m2.pokequiz.resources.hint_button
 import fr.m2.pokequiz.resources.hint_label
+import fr.m2.pokequiz.resources.mystery_pokemon
 import fr.m2.pokequiz.resources.points
 import fr.m2.pokequiz.resources.question_progress
 import fr.m2.pokequiz.resources.question_prompt
@@ -112,7 +114,7 @@ fun QuestionContent(
                 Text(
                     text = stringResource(Res.string.bonus_hint),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.tertiary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             PokemonImage(
@@ -120,15 +122,17 @@ fun QuestionContent(
                 grayscale = true,
                 modifier = Modifier.size(240.dp).testTag("quiz_image"),
                 silhouette = silhouette,
+                contentDescription = stringResource(Res.string.mystery_pokemon),
             )
             Text(
                 text = stringResource(Res.string.question_prompt),
                 style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
             )
             OutlinedTextField(
                 value = input,
                 onValueChange = onInputChange,
-                placeholder = { Text(stringResource(Res.string.answer_label)) },
+                label = { Text(stringResource(Res.string.answer_label)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
@@ -144,17 +148,17 @@ fun QuestionContent(
                     text = stringResource(Res.string.hint_label, hint),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = stringResource(Res.string.hint_button),
-                    style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier
-                        .clickable(enabled = hint == null, onClick = onHint)
-                        .padding(4.dp)
-                        .testTag("quiz_hint"),
-                )
+                OutlinedButton(
+                    onClick = onHint,
+                    enabled = hint == null,
+                    modifier = Modifier.testTag("quiz_hint"),
+                ) {
+                    Text(stringResource(Res.string.hint_button))
+                }
                 Button(
                     onClick = onSubmit,
                     enabled = canSubmit,
